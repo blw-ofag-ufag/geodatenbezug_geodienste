@@ -1,4 +1,5 @@
-﻿using Geodatenbezug.Models;
+﻿using System.Net;
+using Geodatenbezug.Models;
 using MaxRev.Gdal.Core;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.DurableTask;
@@ -72,7 +73,9 @@ public class Geodatenbezug(ILoggerFactory loggerFactory, Processor processing)
         }
 
         var results = await Task.WhenAll(parallelProcessingTasks).ConfigureAwait(true);
-        var resultList = (results ?? []).SelectMany(r => r).ToList();
+
+        // Topics without data yet are retried on the next run and must not trigger an error mail every day
+        var resultList = (results ?? []).SelectMany(r => r).Where(r => r.Code != HttpStatusCode.NoContent).ToList();
         if (resultList.Count > 0)
         {
             await context.CallActivityAsync(nameof(SendNotification), resultList).ConfigureAwait(true);

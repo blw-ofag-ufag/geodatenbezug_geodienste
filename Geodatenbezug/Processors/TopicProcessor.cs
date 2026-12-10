@@ -144,6 +144,16 @@ public abstract class TopicProcessor(IGeodiensteApi geodiensteApi, IAzureStorage
         {
             var exportResponseContent = await exportResponse.Content.ReadAsStringAsync().ConfigureAwait(false);
             var errorMessage = JsonSerializer.Deserialize<GeodiensteExportError>(exportResponseContent);
+            if (errorMessage.Error.Contains(GeodiensteExportError.NoData, StringComparison.Ordinal))
+            {
+                logger.LogWarning($"{topic.TopicTitle} ({topic.Canton}): Keine Daten zum Exportieren vorhanden, Thema wird übersprungen");
+
+                processingResult.Code = HttpStatusCode.NoContent;
+                processingResult.Reason = exportResponse.ReasonPhrase;
+                processingResult.Info = errorMessage.Error;
+                throw new InvalidOperationException("No data to export");
+            }
+
             if (!errorMessage.Error.Contains(GeodiensteExportError.OnlyOneExport, StringComparison.CurrentCulture))
             {
                 var errorString = exportResponse.StatusCode == HttpStatusCode.Unauthorized ? exportResponse.ReasonPhrase : errorMessage.Error;
