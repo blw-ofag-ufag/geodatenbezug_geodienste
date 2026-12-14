@@ -117,6 +117,21 @@ public class TopicProcessorTest
     }
 
     [TestMethod]
+    public async Task ExportTopicNoDataToExport()
+    {
+        geodiensteApiMock
+            .Setup(api => api.StartExportAsync(It.IsAny<Topic>()))
+            .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.BadRequest) { Content = new StringContent("{\"error\":\"No data to export.\"}"), });
+        loggerMock.Setup(LogLevel.Information, $"Export");
+        loggerMock.Setup(LogLevel.Warning, $"Keine Daten zum Exportieren vorhanden");
+
+        await Assert.ThrowsExceptionAsync<InvalidOperationException>(async () => await Processor.ExportTopicAsync(topic));
+        Assert.AreEqual(HttpStatusCode.NoContent, Processor.ProcessingResult.Code);
+        Assert.AreEqual("No data to export.", Processor.ProcessingResult.Info);
+        geodiensteApiMock.Verify(api => api.CheckExportStatusAsync(It.IsAny<Topic>()), Times.Never);
+    }
+
+    [TestMethod]
     public async Task ExportTopicCheckExportStatusFailed()
     {
         var processingResult = new ProcessingResult

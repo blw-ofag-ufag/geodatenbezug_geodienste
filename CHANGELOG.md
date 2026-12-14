@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Topics that are published on geodienste.ch but have no data to export yet no longer cause an error mail. They are retried on the next run.
+
 ## v1.0.102 - 2026-04-01
 
 ### Fixed

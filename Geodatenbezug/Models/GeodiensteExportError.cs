@@ -23,6 +23,11 @@ public record GeodiensteExportError
     public static readonly string OnlyOneExport = "Only one data export per topic allowed every 24 h";
 
     /// <summary>
+    /// Message if the topic is published but has no data yet, e.g. while it is still being configured.
+    /// </summary>
+    public static readonly string NoData = "No data to export";
+
+    /// <summary>
     /// Message if unexpected error occurred.
     /// </summary>
     public static readonly string Unexpected = "An unexpected error occurred. Please try again by starting a new data export";
